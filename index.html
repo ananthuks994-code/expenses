@@ -160,20 +160,6 @@ nav.tabs a[aria-current=page]{color:var(--accent-ink)}
 .toast button{background:none;border:0;color:var(--accent);font-weight:600;min-height:32px}
 .note{font-size:13px;color:var(--muted);margin-top:10px}
 :where([hidden]){display:none!important}
-.rsheet{max-width:760px}
-.rv{display:grid;grid-template-columns:30px minmax(0,1fr);gap:6px 10px;padding:12px 0;border-top:1px solid var(--line)}
-.rv>input[type=checkbox]{width:22px;height:22px;margin:10px 0 0;accent-color:var(--accent-ink)}
-.rv.off .rf{opacity:.45}
-.rf{display:grid;gap:8px}
-.rf .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-@media(min-width:640px){.rf .g{grid-template-columns:150px 112px minmax(0,1fr) 120px}}
-.rf input,.rf select{height:42px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px;font-size:16px;width:100%;color:var(--ink)}
-.rf .ra{text-align:right;font-variant-numeric:tabular-nums}
-.rflag{font-size:13px;color:var(--warn);font-weight:500}
-.rbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin:4px 0 6px;font-size:14px;color:var(--ink2)}
-.spin{display:inline-block;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--accent-ink);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px;margin-right:8px}
-@keyframes sp{to{transform:rotate(360deg)}}
-.rfoot{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));background:var(--card);padding:12px 0 4px;border-top:1px solid var(--line);margin-top:6px}
 .pp{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:12px 2px;min-height:64px}
 .pp:first-child{border-top:0}.pp:hover{background:var(--wash)}
 .av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:600 17px "Space Grotesk",sans-serif;color:#fff;flex:none}
@@ -218,7 +204,7 @@ nav.tabs a[aria-current=page]{color:var(--accent-ink)}
   <form class="sheet" id="form" role="dialog" aria-modal="true" aria-labelledby="fTitle" novalidate>
     <div class="grab"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-      <div><h2 id="fTitle" style="margin:0">Add entry</h2><button type="button" class="link" id="fScan" hidden style="font-size:14px;min-height:32px">Scan a screenshot instead</button></div>
+      <h2 id="fTitle" style="margin:0">Add entry</h2>
       <div class="seg" role="group" aria-label="Type"><button type="button" data-t="expense">Expense</button><button type="button" data-t="income">Income</button></div>
     </div>
     <label class="amt-in"><span id="fCur">₹</span><input id="fAmt" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Amount"></label>
@@ -258,19 +244,8 @@ nav.tabs a[aria-current=page]{color:var(--accent-ink)}
     </div>
   </form>
 </div>
-<div class="scrim" id="rScrim">
-  <div class="sheet rsheet" role="dialog" aria-modal="true" aria-labelledby="rTitle">
-    <div class="grab"></div>
-    <h2 id="rTitle">Review before adding</h2>
-    <p class="muted" id="rInfo" style="margin:-6px 0 8px"></p>
-    <div id="rBody"></div>
-    <div class="rfoot"><div class="err" id="rErr" role="alert"></div>
-      <div class="btns" style="flex-wrap:nowrap"><button class="btn" id="rCancel" style="flex:1">Cancel</button><button class="btn pri" id="rAdd" style="flex:2">Add</button></div></div>
-  </div>
-</div>
 <div class="scrim" id="dlgScrim"><div class="sheet dlg" role="dialog" aria-modal="true" aria-labelledby="dTitle"><div class="grab"></div><h2 id="dTitle"></h2><div class="body" id="dBody"></div><div class="btns" style="justify-content:flex-end"><button class="btn" id="dNo">Cancel</button><button class="btn pri" id="dYes">OK</button></div></div></div>
 <div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tAct" hidden>Undo</button></div>
-<input type="file" id="scanIn" accept="image/*" multiple class="sr" tabindex="-1">
 <input type="file" id="fileIn" accept=".csv,.json,text/csv,application/json" class="sr" tabindex="-1">
 
 <script>
@@ -526,16 +501,10 @@ function vSettings(){
   const catList=t=>catsOf(t).map(c=>`<div class="catrow"><input type="text" class="inp" value="${esc(c.icon)}" data-ci="${esc(c.key)}" maxlength="4" aria-label="Icon for ${esc(c.label)}"><input type="text" class="inp" value="${esc(c.label)}" data-cl="${esc(c.key)}" maxlength="40" aria-label="Name"><button class="icon-btn" data-cdel="${esc(c.key)}" aria-label="Remove ${esc(c.label)}">✕</button></div>`).join('');
   const sync={synced:'Synced to your Claude account. Open this page on any device where you’re signed in to see the same data.',connecting:'Connecting to your saved data…',stale:'Can’t reach your saved data right now. Showing the copy on this device; changes will sync when it reconnects.',local:'Saved on this device only. Use Backup file now and then, and Import it to move your data to another phone.'}[syncState];
   return `<div class="grid two set">
-  <section class="card span" style="background:var(--mist);border-color:transparent"><h2>Add from screenshots</h2>
-    ${scanNS?`<p class="ink2">Pick screenshots from Google Pay, PhonePe, Paytm or your bank statement. Claude reads them and shows every transaction for you to check. Nothing is added until you tap Add.</p>
-    <div class="btns"><button class="btn pri" data-act="scan" style="flex:1;min-width:200px">Scan screenshots</button><button class="btn" data-act="import">Import a CSV file</button></div>
-    <p class="note">Up to 6 screenshots at a time. Transfers between your own accounts and possible duplicates start unticked.</p>`
-    :`<p class="ink2">Screenshot scanning works in the Claude version of this app. Here you can import a CSV file (for example an Axio/Walnut export, or one Claude made from your screenshots). You check every row before anything is added.</p>
-    <div class="btns"><button class="btn pri" data-act="import" style="flex:1;min-width:200px">Import a CSV file</button></div>`}</section>
   <section class="card"><h2>Currency</h2><p class="muted">Used for every amount in the app.</p><select id="cur">${CURRENCIES.map(([c,l])=>`<option value="${c}" ${S.currency===c?'selected':''}>${c} · ${l}</option>`).join('')}</select></section>
   <section class="card"><h2>Your data</h2><p class="muted">${esc(sync)}</p>
-    <div class="btns"><button class="btn" data-act="xlsx-m">Excel: ${esc(ymLabel(month))}</button><button class="btn" data-act="xlsx-a">Excel: all time</button><button class="btn" data-act="backup">Backup file</button><button class="btn" data-act="import">Restore backup</button></div>
-    <p class="note">Backup files restore entries, people, budgets and categories.</p></section>
+    <div class="btns"><button class="btn" data-act="xlsx-m">Excel: ${esc(ymLabel(month))}</button><button class="btn" data-act="xlsx-a">Excel: all time</button><button class="btn" data-act="backup">Backup file</button><button class="btn" data-act="import">Import CSV or backup</button></div>
+    <p class="note">Import takes an Axio (Walnut) expense report, a CSV with Date and Amount columns, or a backup file from this app. Re-importing the same file won’t create duplicates.</p></section>
   <section class="card"><h2>Spending categories</h2><p class="muted">Rename freely; past entries follow. Removing one that’s in use hides it from the picker but keeps history.</p>${catList('expense')}<button class="btn full" data-addcat="expense">+ Add spending category</button></section>
   <section class="card"><h2>Income categories</h2><p class="muted">&nbsp;</p>${catList('income')}<button class="btn full" data-addcat="income">+ Add income category</button></section>
   <section class="card span"><h2>Start over</h2><p class="muted">Deletes every entry, budget and custom category. Make a backup first if you might want them.</p><button class="btn danger" data-act="wipe">Erase all data</button></section></div>`;
@@ -574,7 +543,7 @@ function drawTrend(f){
 let fType='expense',fCat='',editing=null;
 function openSheet(e){
   editing=e||null;fType=e?e.type:'expense';fCat=e?e.cat:'';
-  $('#fTitle').textContent=e?'Edit entry':'Add entry';$('#fScan').hidden=!!e||!scanNS;$('#fDel').hidden=!e;$('#fCur').textContent=curSym();
+  $('#fTitle').textContent=e?'Edit entry':'Add entry';$('#fDel').hidden=!e;$('#fCur').textContent=curSym();
   $('#fAmt').value=e?e.amount:'';$('#fNote').value=e?e.note||'':'';
   $('#fDate').value=e?e.date:(month===ymOf(todayISO())?todayISO():month+'-01');$('#fErr').textContent='';
   paintForm();$('#sheetScrim').classList.add('open');setTimeout(()=>$('#fAmt').focus(),60);
@@ -681,11 +650,8 @@ async function runImport(file){
       const cats=(j.settings&&Array.isArray(j.settings.cats)?j.settings.cats:[]).filter(c=>c&&c.key&&!S.cats.some(x=>x.key===c.key)).map(c=>({key:String(c.key),label:String(c.label||c.key),icon:String(c.icon||'🏷️'),type:c.type==='income'?'income':'expense',slot:+c.slot||1}));
       const people=(Array.isArray(j.people)?j.people:[]).filter(x=>x&&x.id&&typeof x.name==='string').map(x=>({id:String(x.id),name:x.name.slice(0,60),phone:String(x.phone||'').slice(0,20),monthly:+x.monthly||0,dueDay:+x.dueDay||0,ts:+x.ts||Date.now(),txns:(Array.isArray(x.txns)?x.txns:[]).filter(t=>t&&typeof t.amount==='number'&&/^\d{4}-\d{2}-\d{2}$/.test(t.date)).map(t=>({id:String(t.id||newId()),kind:t.kind==='got'?'got':'gave',amount:r2(t.amount),date:t.date,note:String(t.note||'').slice(0,200),ts:+t.ts||Date.now()}))}));
       res={list,cats,sm:{transfers:0,bad:0},budgets:j.settings&&j.settings.budgets,people};
-    }else{res=importCsv(text);res.csv=true}
+    }else res=importCsv(text);
   }catch(e){return ask('Couldn’t import',`<p>${esc(e.message||'The file couldn’t be read.')}</p>`,'Close')}
-  if(res.csv){if(!res.list.length)return ask('Nothing to import','<p>No usable rows were found in this file.</p>','Close');
-    const info=[res.sm.transfers?`Skipped ${res.sm.transfers} transfers between your own accounts.`:'',res.sm.bad?`Skipped ${res.sm.bad} rows without a valid date or amount.`:''].filter(Boolean).join(' ');
-    return openReview(res.list.map(e=>({...e,on:!E.has(e.id),flag:E.has(e.id)?'Already imported':''})),res.cats,'From '+file.name+'. '+info)}
   const pc=(res.people||[]).length;
   if(!res.list.length&&!pc)return ask('Nothing to import','<p>No usable rows were found in this file.</p>','Close');
   const t=totals(res.list),ds=res.list.length?res.list.map(e=>e.date).sort():[todayISO()],fresh=res.list.filter(e=>!E.has(e.id)).length;
@@ -696,103 +662,6 @@ async function runImport(file){
   const ms=new Set();for(const e of res.list){E.set(e.id,e);ms.add(docIdFor(ymOf(e.date)))}
   for(const id of ms)dirty(id);month=ymOf(ds[ds.length-1]);route='home';location.hash='home';render();toast(`Imported ${res.list.length} entries`);
 }
-/* ---------- review list (scan + CSV) ---------- */
-let RV={rows:[],cats:[],busy:false};
-const catPool=()=>[...S.cats.filter(c=>!c.archived),...RV.cats];
-const catFor=k=>catPool().find(c=>c.key===k)||cat(k);
-function looksDup(r){for(const e of E.values())if(e.id!==r.id&&e.date===r.date&&e.type===r.type&&Math.abs(e.amount-r.amount)<.005)return true;return false}
-function openReview(rows,newCats,info){
-  RV={rows:[],cats:newCats||[],busy:false,info:info||''};
-  for(const r of rows){if(RV.rows.some(x=>x.id===r.id))continue;const d=!r.flag&&looksDup(r);RV.rows.push({...r,on:r.on!==false&&!d,flag:r.flag||(d?'Looks like one you already added':'')})}
-  $('#rScrim').classList.add('open');paintReview();
-}
-function paintReview(){
-  const n=RV.rows.filter(r=>r.on).length,t=totals(RV.rows.filter(r=>r.on));
-  $('#rInfo').textContent=RV.info||'';
-  if(RV.busy){$('#rBody').innerHTML=`<p class="ink2" style="padding:18px 0"><span class="spin" aria-hidden="true"></span>${esc(RV.busy)}</p>`;$('#rAdd').disabled=true;$('#rAdd').textContent='Add';return}
-  $('#rAdd').disabled=!n;$('#rAdd').textContent=n?`Add ${n} entr${n>1?'ies':'y'}`:'Nothing selected';
-  if(!RV.rows.length){$('#rBody').innerHTML=`<p class="ink2" style="padding:18px 0">No transactions were found. Try a clearer screenshot that shows dates and amounts.</p>`;return}
-  const opts=(type,sel)=>catPool().filter(c=>c.type===type||c.key===sel).map(c=>`<option value="${esc(c.key)}" ${c.key===sel?'selected':''}>${esc(c.icon||'')} ${esc(c.label)}</option>`).join('');
-  $('#rBody').innerHTML=`<div class="rbar"><span>${n} of ${RV.rows.length} selected · <span style="color:var(--exp-ink)">−${esc(fmt(t.exp))}</span> · <span style="color:var(--inc-ink)">+${esc(fmt(t.inc))}</span></span><span><button class="link" data-rall="1">Select all</button> · <button class="link" data-rall="0">None</button></span></div>`+
-  RV.rows.map((r,i)=>`<div class="rv ${r.on?'':'off'}"><input type="checkbox" data-ri="${i}" data-rk="on" ${r.on?'checked':''} aria-label="Include this entry"><div class="rf">
-   <input type="text" data-ri="${i}" data-rk="note" value="${esc(r.note)}" maxlength="200" placeholder="Note" aria-label="Note">
-   <div class="g"><input type="date" data-ri="${i}" data-rk="date" value="${esc(r.date)}" aria-label="Date">
-   <select data-ri="${i}" data-rk="type" aria-label="Type"><option value="expense" ${r.type==='expense'?'selected':''}>Spent</option><option value="income" ${r.type==='income'?'selected':''}>Income</option></select>
-   <select data-ri="${i}" data-rk="cat" aria-label="Category">${opts(r.type,r.cat)}</select>
-   <input type="text" class="ra" inputmode="decimal" data-ri="${i}" data-rk="amount" value="${r.amount}" aria-label="Amount"></div>
-   ${r.flag?`<span class="rflag">! ${esc(r.flag)}</span>`:''}</div></div>`).join('');
-}
-const closeReview=()=>{$('#rScrim').classList.remove('open');RV.busy=false;if(RV.abort)RV.abort.abort()};
-$('#rCancel').onclick=closeReview;
-$('#rScrim').addEventListener('click',ev=>{if(ev.target.id==='rScrim')closeReview();const a=ev.target.closest('[data-rall]');if(a){for(const r of RV.rows)r.on=a.dataset.rall==='1';paintReview()}});
-$('#rBody').addEventListener('change',ev=>{const t=ev.target,i=+t.dataset.ri,k=t.dataset.rk,r=RV.rows[i];if(!r)return;
-  if(k==='on')r.on=t.checked;
-  else if(k==='type'){r.type=t.value;if(catFor(r.cat).type!==r.type)r.cat=r.type==='income'?'other-income':'other'}
-  else if(k==='amount'){const v=parseAmt(t.value);if(v)r.amount=v;else t.value=r.amount}
-  else if(k==='date'){if(/^\d{4}-\d{2}-\d{2}$/.test(t.value))r.date=t.value}
-  else r[k]=t.value;
-  if(k!=='note')paintReview();
-});
-$('#rAdd').onclick=()=>{
-  const sel=RV.rows.filter(r=>r.on);if(!sel.length)return;
-  const bad=sel.find(r=>!(r.amount>0)||!/^\d{4}-\d{2}-\d{2}$/.test(r.date));if(bad)return $('#rErr').textContent='Every selected row needs a date and an amount.';
-  const used=new Set(sel.map(r=>r.cat)),add=RV.cats.filter(c=>used.has(c.key)&&!S.cats.some(x=>x.key===c.key));
-  if(add.length){S.cats.push(...add);dirty('settings')}
-  const ms=new Set();for(const r of sel){const e={id:r.id,type:r.type,amount:r2(r.amount),cat:r.cat,note:String(r.note||'').trim().slice(0,200),date:r.date,ts:Date.now()};const old=E.get(e.id);if(old)ms.add(docIdFor(ymOf(old.date)));E.set(e.id,e);ms.add(docIdFor(ymOf(e.date)))}
-  for(const id of ms)dirty(id);
-  const last=sel.map(r=>r.date).sort().pop();closeReview();month=ymOf(last);location.hash='home';route='home';render();toast(`Added ${sel.length} entr${sel.length>1?'ies':'y'}`);
-};
-
-let scanNS=null;
-(async()=>{if(!window.claude||!claude.use)return;try{scanNS=await claude.use('sample')}catch{scanNS=null}if(scanNS&&route==='settings')render()})();
-function scanPrompt(){
-  const ks=t=>catsOf(t).map(c=>`${c.key} (${c.label})`).join(', ');
-  return `You read screenshots of payment apps (Google Pay, PhonePe, Paytm and similar) and bank statements, for a personal expense tracker in ${S.currency}.
-Today is ${todayISO()}. List every individual transaction you can see in the image.
-Return ONLY JSON, no other text: {"transactions":[{"date":"YYYY-MM-DD","amount":123.45,"direction":"out","party":"who was paid or who paid","note":"short detail or empty","category":"food","self_transfer":false}]}
-Rules:
-- amount: a positive number, no currency symbol or commas.
-- direction: "out" for money paid, sent or debited; "in" for money received, credited, refunded or cashback.
-- date: if the year is not shown, use the latest year that does not put the date after today. Use "Today"/"Yesterday" relative to today.
-- Skip failed, declined, pending or cancelled payments, and skip balances, totals and summaries.
-- self_transfer: true only when money moves between the user's own accounts (e.g. "Self transfer", to own account).
-- category for "out", pick one key: ${ks('expense')}.
-- category for "in", pick one key: ${ks('income')}.
-If no transactions are visible, return {"transactions":[]}.`;
-}
-async function runScan(files){
-  files=[...files].slice(0,6);if(!files.length)return;
-  if(!scanNS)return toast('Scanning works in the Claude version of this app.');
-  try{const l=await scanNS.limits();if(l&&!l.images)return toast('Image scanning isn’t available here.')}catch{}
-  openReview([],[],'Claude is reading your screenshots. Nothing is added until you tap Add.');
-  RV.abort=new AbortController();const found=[];let failed=0;
-  for(let i=0;i<files.length;i++){
-    if(!$('#rScrim').classList.contains('open'))return;
-    RV.busy=`Reading screenshot ${i+1} of ${files.length}…`;paintReview();
-    try{
-      let v=await scanNS.json(scanPrompt(),{images:[files[i]],modelTier:'default',signal:RV.abort.signal,cache:false});
-      if(typeof v==='string'){try{v=JSON.parse(v)}catch{v=null}}
-      const list=v&&Array.isArray(v.transactions)?v.transactions:Array.isArray(v)?v:[];
-      for(const x of list){
-        const amount=r2(Math.abs(parseFloat(String(x&&x.amount).replace(/[^0-9.\-]/g,''))));const date=parseDate(x&&x.date);
-        if(!(amount>0)||!date)continue;
-        const type=x.direction==='in'?'income':'expense';
-        let ck=String(x.category||'');if(!catsOf(type).some(c=>c.key===ck))ck=type==='income'?'other-income':'other';
-        const party=String(x.party||'').trim().slice(0,80),note=[party,String(x.note||'').trim()].filter(Boolean).join(' · ').slice(0,200);
-        const id='scan'+hash([date,amount,type,party.toLowerCase()].join('|'));
-        found.push({id,type,amount,cat:ck,note,date,on:!x.self_transfer&&!E.has(id),flag:x.self_transfer?'Looks like a transfer between your own accounts':E.has(id)?'Already added from an earlier scan':''});
-      }
-    }catch(e){
-      if(e&&e.name==='AbortError')return;
-      if(e&&(e.code==='not_granted'||e.code==='capability_disabled'||e.code==='unavailable')){closeReview();return toast('Scanning isn’t available right now.')}
-      if(e&&e.code==='rate_limited'){RV.busy=false;RV.info='Too many scans just now. Try again in a minute.';break}
-      failed++;
-    }
-  }
-  RV.busy=false;const keep=RV.info;openReview(found,[],failed?`${failed} screenshot${failed>1?'s':''} couldn’t be read. Check each row, untick anything wrong, then tap Add.`:keep.startsWith('Too many')?keep:'Check each row, fix anything wrong, untick what you don’t want, then tap Add.');
-}
-$('#scanIn').addEventListener('change',ev=>{const f=ev.target.files;const list=[...f];ev.target.value='';runScan(list)});
-$('#fScan').addEventListener('click',()=>{closeSheet();$('#scanIn').click()});
 $('#fileIn').addEventListener('change',ev=>{const f=ev.target.files[0];ev.target.value='';if(f)runImport(f)});
 
 /* ---------- events ---------- */
@@ -813,7 +682,7 @@ $('#pform').addEventListener('submit',ev=>{
   p.txns.push(t);dirty('people');closePT();selP=p.id;render();toast(`${pKind==='gave'?'Gave':'Got'} ${fmt(amount)} · ${p.name}`);
 });
 $('#pDel').addEventListener('click',()=>{const t=pEdit;if(!t)return;closePT();let owner=null;for(const x of P.values())if(x.txns.some(y=>y.id===t.id)){owner=x;x.txns=x.txns.filter(y=>y.id!==t.id)}dirty('people');render();toast('Entry deleted',()=>{if(owner&&P.has(owner.id)){owner.txns.push(t);dirty('people');render()}})});
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){closeSheet();closePT();if($('#rScrim').classList.contains('open'))closeReview();if($('#dlgScrim').classList.contains('open'))$('#dNo').click()}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){closeSheet();closePT();if($('#dlgScrim').classList.contains('open'))$('#dNo').click()}});
 const view=$('#view');
 view.addEventListener('click',async ev=>{
   const en=ev.target.closest('.entry');if(en){const e=E.get(en.dataset.id);if(e)openSheet(e);return}
@@ -836,7 +705,6 @@ view.addEventListener('click',async ev=>{
   else if(act==='xlsx-m'||act==='xlsx-a')exportXlsx(act==='xlsx-a');
   else if(act==='backup'){if(!E.size&&!P.size)return toast('No entries to back up yet.');saveFile(`Expense backup ${todayISO()}.json`,JSON.stringify({app:'expense-tracker',v:1,exported:todayISO(),settings:S,entries:[...E.values()],people:[...P.values()]},null,1))}
   else if(act==='import')$('#fileIn').click();
-  else if(act==='scan')$('#scanIn').click();
   else if(act==='wipe'){if(!await ask('Erase everything?',`<p>This deletes ${E.size} entries, ${P.size} people, all budgets and custom categories, on every device. It can’t be undone.</p>`,'Erase all',true))return;
     const ms=new Set([...E.values()].map(e=>docIdFor(ymOf(e.date))));E=new Map();P=new Map();selP=null;S={currency:S.currency,cats:DEF_CATS.map(c=>({...c})),budgets:{}};for(const id of ms)dirty(id);dirty('settings');dirty('people');route='home';location.hash='home';render();toast('All data erased')}
 });
